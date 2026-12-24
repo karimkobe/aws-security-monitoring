@@ -112,8 +112,7 @@ resource "aws_cloudwatch_event_rule" "iam_changes" {
     source        = ["aws.iam"]
     "detail-type" = ["AWS API Call via CloudTrail"]
     detail = {
-      eventName = ["CreateUser", "DeleteUser", "CreateAccessKey", "DeleteAccessKey", "AttachUserPolicy", "DetachUserPolicy", "PutUserPolicy", "DeleteUserPolicy", "CreatePolicy", "CreatePolicyVersion"]
-    }
+    eventName = ["CreateUser", "DeleteUser", "CreateAccessKey", "DeleteAccessKey", "AttachUserPolicy", "DetachUserPolicy", "PutUserPolicy", "DeleteUserPolicy", "CreatePolicy", "CreatePolicyVersion", "CreateLoginProfile", "UpdateLoginProfile", "DeleteLoginProfile"] }
   })
 }
 
@@ -154,4 +153,31 @@ resource "aws_lambda_permission" "iam_changes" {
   function_name = aws_lambda_function.alert.function_name
   principal     = "events.amazonaws.com"
   source_arn    = aws_cloudwatch_event_rule.iam_changes.arn
+}
+
+# Rule 4: CloudTrail tampering — turning off the cameras
+resource "aws_cloudwatch_event_rule" "cloudtrail_tampering" {
+  name        = "secure-monitoring-cloudtrail-tampering"
+  description = "I alert if anyone stops, deletes, or changes my trail"
+
+  event_pattern = jsonencode({
+    source        = ["aws.cloudtrail"]
+    "detail-type" = ["AWS API Call via CloudTrail"]
+    detail = {
+      eventName = ["StopLogging", "DeleteTrail", "UpdateTrail", "PutEventSelectors"]
+    }
+  })
+}
+
+resource "aws_cloudwatch_event_target" "cloudtrail_tampering" {
+  rule = aws_cloudwatch_event_rule.cloudtrail_tampering.name
+  arn  = aws_lambda_function.alert.arn
+}
+
+resource "aws_lambda_permission" "cloudtrail_tampering" {
+  statement_id  = "AllowEventBridgeCloudTrailTampering"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.alert.function_name
+  principal     = "events.amazonaws.com"
+  source_arn    = aws_cloudwatch_event_rule.cloudtrail_tampering.arn
 }

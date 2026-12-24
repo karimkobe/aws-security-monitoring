@@ -99,7 +99,7 @@ resource "aws_config_config_rule" "s3_public" {
 
   source {
     owner             = "AWS"
-    source_identifier = "S3_BUCKET_PUBLIC_READ_WRITE_PROHIBITED"
+    source_identifier = "S3_BUCKET_PUBLIC_READ_PROHIBITED"
   }
 
   depends_on = [aws_config_configuration_recorder_status.main]
