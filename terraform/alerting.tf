@@ -99,8 +99,7 @@ resource "aws_cloudwatch_event_rule" "sg_changes" {
     source        = ["aws.ec2"]
     "detail-type" = ["AWS API Call via CloudTrail"]
     detail = {
-      eventName = ["AuthorizeSecurityGroupIngress", "RevokeSecurityGroupIngress", "AuthorizeSecurityGroupEgress", "RevokeSecurityGroupEgress"]
-    }
+    eventName = ["AuthorizeSecurityGroupIngress", "RevokeSecurityGroupIngress", "AuthorizeSecurityGroupEgress", "RevokeSecurityGroupEgress", "CreateSecurityGroup", "DeleteSecurityGroup"] }
   })
 }
 
